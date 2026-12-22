@@ -21,16 +21,13 @@ contract PqSmartAccount is IAccount {
     }
 
     /// @inheritdoc IAccount
-    function validateUserOp(
-        PackedUserOperation calldata userOp,
-        bytes32 userOpHash,
-        uint256 missingAccountFunds
-    ) external returns (uint256) {
+    function validateUserOp(PackedUserOperation calldata userOp, bytes32 userOpHash, uint256 missingAccountFunds)
+        external
+        returns (uint256)
+    {
         require(msg.sender == entryPoint, "account: not from EntryPoint");
 
-        bool ok = SLHDSA_SHA2_128s.verify(
-            ownerPubKey, abi.encodePacked(userOpHash), userOp.signature
-        );
+        bool ok = SLHDSA_SHA2_128s.verify(ownerPubKey, abi.encodePacked(userOpHash), userOp.signature);
 
         _payPrefund(missingAccountFunds);
         return ok ? ValidationData.SIG_OK : ValidationData.SIG_FAIL;
@@ -38,11 +35,7 @@ contract PqSmartAccount is IAccount {
 
     /// Pure read helper: is `signature` a valid SLH-DSA signature by this owner
     /// over `userOpHash`? (Same check validateUserOp performs.)
-    function isValidSignature(bytes32 userOpHash, bytes calldata signature)
-        external
-        view
-        returns (bool)
-    {
+    function isValidSignature(bytes32 userOpHash, bytes calldata signature) external view returns (bool) {
         return SLHDSA_SHA2_128s.verify(ownerPubKey, abi.encodePacked(userOpHash), signature);
     }
 

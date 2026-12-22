@@ -15,11 +15,9 @@ struct PackedUserOperation {
 }
 
 interface IAccount {
-    function validateUserOp(
-        PackedUserOperation calldata userOp,
-        bytes32 userOpHash,
-        uint256 missingAccountFunds
-    ) external returns (uint256 validationData);
+    function validateUserOp(PackedUserOperation calldata userOp, bytes32 userOpHash, uint256 missingAccountFunds)
+        external
+        returns (uint256 validationData);
 }
 
 /// Standard ERC-4337 validation return codes (packed validationData, time-range omitted).

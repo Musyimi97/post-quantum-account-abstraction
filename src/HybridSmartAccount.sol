@@ -27,11 +27,10 @@ contract HybridSmartAccount is IAccount {
     }
 
     /// @inheritdoc IAccount
-    function validateUserOp(
-        PackedUserOperation calldata userOp,
-        bytes32 userOpHash,
-        uint256 missingAccountFunds
-    ) external returns (uint256) {
+    function validateUserOp(PackedUserOperation calldata userOp, bytes32 userOpHash, uint256 missingAccountFunds)
+        external
+        returns (uint256)
+    {
         require(msg.sender == entryPoint, "account: not from EntryPoint");
 
         bool ok = _validate(userOpHash, userOp.signature);
@@ -43,11 +42,7 @@ contract HybridSmartAccount is IAccount {
         return ok ? ValidationData.SIG_OK : ValidationData.SIG_FAIL;
     }
 
-    function isValidSignature(bytes32 userOpHash, bytes calldata signature)
-        external
-        view
-        returns (bool)
-    {
+    function isValidSignature(bytes32 userOpHash, bytes calldata signature) external view returns (bool) {
         return _validate(userOpHash, signature);
     }
 
@@ -58,8 +53,7 @@ contract HybridSmartAccount is IAccount {
 
         // 1. ECDSA over the EIP-191 personal hash of userOpHash.
         if (ecdsaSig.length != 65) return false;
-        bytes32 ethHash =
-            keccak256(abi.encodePacked("\x19Ethereum Signed Message:\n32", userOpHash));
+        bytes32 ethHash = keccak256(abi.encodePacked("\x19Ethereum Signed Message:\n32", userOpHash));
         if (_recover(ethHash, ecdsaSig) != ownerEcdsa) return false;
 
         // 2. SLH-DSA over the raw userOpHash bytes. BOTH must pass.

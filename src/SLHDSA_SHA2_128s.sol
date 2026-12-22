@@ -48,18 +48,16 @@ library SLHDSA_SHA2_128s {
     /// @param pk  32-byte public key: pubSeed(16) || pubRoot(16)
     /// @param message arbitrary message
     /// @param sig 7856-byte SPHINCS+ signature
-    function verify(bytes memory pk, bytes memory message, bytes memory sig)
-        internal
-        view
-        returns (bool)
-    {
+    function verify(bytes memory pk, bytes memory message, bytes memory sig) internal view returns (bool) {
         if (pk.length != PK_BYTES || sig.length != SIG_BYTES) return false;
 
         bytes memory pubSeed = _slice(pk, 0, N);
         bytes16 pubRoot = _get16(pk, N);
         // precomputed first SHA-256 block: pubSeed(16) || zeros(48)
         bytes memory ctxBlock = new bytes(64);
-        for (uint256 i; i < N; i++) ctxBlock[i] = pubSeed[i];
+        for (uint256 i; i < N; i++) {
+            ctxBlock[i] = pubSeed[i];
+        }
 
         // --- hash_message: derive mhash, tree, leaf index ---
         bytes memory R = _slice(sig, 0, N);
@@ -115,11 +113,7 @@ library SLHDSA_SHA2_128s {
     /// @dev Assembles the input into a reused scratch region (free pointer not
     ///      bumped) and calls the SHA-256 precompile directly, so ~2000 calls
     ///      don't pay for ever-growing memory allocation.
-    function _thash(bytes memory ctxBlock, bytes memory addr, bytes memory inb)
-        private
-        view
-        returns (bytes16 out)
-    {
+    function _thash(bytes memory ctxBlock, bytes memory addr, bytes memory inb) private view returns (bytes16 out) {
         assembly {
             let p := mload(0x40)
             let n := mload(ctxBlock)
@@ -154,16 +148,22 @@ library SLHDSA_SHA2_128s {
         bytes32 dg = sha256(bytes.concat(seed, bytes4(0)));
 
         mhash = new bytes(FORS_MSG_BYTES);
-        for (uint256 i; i < FORS_MSG_BYTES; i++) mhash[i] = dg[i];
+        for (uint256 i; i < FORS_MSG_BYTES; i++) {
+            mhash[i] = dg[i];
+        }
 
         // tree = BE(dg[21:28]) & mask(54)
         uint64 t;
-        for (uint256 i; i < TREE_BYTES; i++) t = (t << 8) | uint8(dg[FORS_MSG_BYTES + i]);
+        for (uint256 i; i < TREE_BYTES; i++) {
+            t = (t << 8) | uint8(dg[FORS_MSG_BYTES + i]);
+        }
         tree = uint64(t & (type(uint64).max >> (64 - TREE_BITS)));
 
         // leaf = BE(dg[28:30]) & mask(9)
         uint32 l;
-        for (uint256 i; i < LEAF_BYTES; i++) l = (l << 8) | uint8(dg[FORS_MSG_BYTES + TREE_BYTES + i]);
+        for (uint256 i; i < LEAF_BYTES; i++) {
+            l = (l << 8) | uint8(dg[FORS_MSG_BYTES + TREE_BYTES + i]);
+        }
         leafIdx = uint32(l & (type(uint32).max >> (32 - LEAF_BITS)));
     }
 
@@ -257,7 +257,9 @@ library SLHDSA_SHA2_128s {
         _baseW(lengths, 0, WOTS_LEN1, msg16);
         // checksum
         uint256 csum;
-        for (uint256 i; i < WOTS_LEN1; i++) csum += (WOTS_W - 1) - lengths[i];
+        for (uint256 i; i < WOTS_LEN1; i++) {
+            csum += (WOTS_W - 1) - lengths[i];
+        }
         csum = csum << ((8 - ((WOTS_LEN2 * WOTS_LOGW) % 8)) % 8); // <<4
         bytes memory csumBytes = new bytes(2); // (len2*logw+7)/8 = 2
         csumBytes[0] = bytes1(uint8(csum >> 8));
@@ -267,10 +269,7 @@ library SLHDSA_SHA2_128s {
     }
 
     /// base_w with logw=4: two nibbles per byte, high nibble first
-    function _baseW(uint8[] memory out, uint256 outStart, uint256 outLen, bytes memory input)
-        private
-        pure
-    {
+    function _baseW(uint8[] memory out, uint256 outStart, uint256 outLen, bytes memory input) private pure {
         uint256 inIdx;
         uint256 total;
         uint256 bits;
@@ -339,24 +338,36 @@ library SLHDSA_SHA2_128s {
     //   [17]chain/treeHeight [18..21]treeIndex [21]hash
     // ============================================================
 
-    function _setLayer(bytes memory a, uint8 v) private pure { a[0] = bytes1(v); }
-
-    function _setTree(bytes memory a, uint64 v) private pure {
-        for (uint256 i; i < 8; i++) a[1 + i] = bytes1(uint8(v >> (8 * (7 - i))));
+    function _setLayer(bytes memory a, uint8 v) private pure {
+        a[0] = bytes1(v);
     }
 
-    function _setType(bytes memory a, uint8 v) private pure { a[9] = bytes1(v); }
+    function _setTree(bytes memory a, uint64 v) private pure {
+        for (uint256 i; i < 8; i++) {
+            a[1 + i] = bytes1(uint8(v >> (8 * (7 - i))));
+        }
+    }
+
+    function _setType(bytes memory a, uint8 v) private pure {
+        a[9] = bytes1(v);
+    }
 
     function _setKeypair(bytes memory a, uint32 kp) private pure {
         a[12] = bytes1(uint8(kp >> 8));
         a[13] = bytes1(uint8(kp));
     }
 
-    function _setChain(bytes memory a, uint32 v) private pure { a[17] = bytes1(uint8(v)); }
+    function _setChain(bytes memory a, uint32 v) private pure {
+        a[17] = bytes1(uint8(v));
+    }
 
-    function _setHash(bytes memory a, uint32 v) private pure { a[21] = bytes1(uint8(v)); }
+    function _setHash(bytes memory a, uint32 v) private pure {
+        a[21] = bytes1(uint8(v));
+    }
 
-    function _setTreeHeight(bytes memory a, uint32 v) private pure { a[17] = bytes1(uint8(v)); }
+    function _setTreeHeight(bytes memory a, uint32 v) private pure {
+        a[17] = bytes1(uint8(v));
+    }
 
     function _setTreeIndex(bytes memory a, uint32 v) private pure {
         a[18] = bytes1(uint8(v >> 24));
@@ -367,12 +378,16 @@ library SLHDSA_SHA2_128s {
 
     /// copy_subtree_addr: layer+tree (bytes [0..8])
     function _copySubtree(bytes memory dst, bytes memory src) private pure {
-        for (uint256 i; i < 9; i++) dst[i] = src[i];
+        for (uint256 i; i < 9; i++) {
+            dst[i] = src[i];
+        }
     }
 
     /// copy_keypair_addr: layer+tree ([0..8]) + keypair ([12],[13])
     function _copyKeypair(bytes memory dst, bytes memory src) private pure {
-        for (uint256 i; i < 9; i++) dst[i] = src[i];
+        for (uint256 i; i < 9; i++) {
+            dst[i] = src[i];
+        }
         dst[12] = src[12];
         dst[13] = src[13];
     }
@@ -383,7 +398,9 @@ library SLHDSA_SHA2_128s {
 
     function _slice(bytes memory b, uint256 off, uint256 len) private pure returns (bytes memory) {
         bytes memory out = new bytes(len);
-        for (uint256 i; i < len; i++) out[i] = b[off + i];
+        for (uint256 i; i < len; i++) {
+            out[i] = b[off + i];
+        }
         return out;
     }
 
